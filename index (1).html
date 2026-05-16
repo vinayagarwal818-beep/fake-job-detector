@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fake Job Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;700&family=Hind:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#E24B4A;--red-light:#FCEBEB;--red-dark:#A32D2D;--amber:#EF9F27;--amber-light:#FAEEDA;--amber-dark:#854F0B;--green:#639922;--green-light:#EAF3DE;--green-dark:#3B6D11;--blue:#2563EB;--blue-light:#EFF6FF;--blue-dark:#1e40af;--gray:#F1EFE8;--gray-mid:#888780;--text:#1a1a18;--text-muted:#5F5E5A;--border:rgba(0,0,0,0.1);--bg:#faf9f6;--card:#ffffff;--radius:14px;--radius-sm:8px}
+body{font-family:'Hind',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:1rem 1.5rem;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.logo{font-family:'Baloo 2',cursive;font-size:20px;font-weight:700}
+.logo span{color:var(--red)}
+.hbadge{font-size:11px;background:var(--green-light);color:var(--green-dark);padding:3px 10px;border-radius:100px;font-weight:500}
+.hero{text-align:center;padding:3rem 1.5rem 2rem;max-width:640px;margin:0 auto}
+.hero h1{font-family:'Baloo 2',cursive;font-size:clamp(26px,5vw,40px);font-weight:700;line-height:1.2;margin-bottom:.75rem}
+.accent{color:var(--red)}
+.hero p{font-size:15px;color:var(--text-muted);line-height:1.6;max-width:480px;margin:0 auto}
+.main{max-width:640px;margin:0 auto;padding:0 1.5rem 4rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem}
+.card-title{font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+textarea{width:100%;min-height:160px;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:'Hind',sans-serif;color:var(--text);background:var(--bg);resize:vertical;line-height:1.6;transition:border-color .2s}
+textarea:focus{outline:none;border-color:var(--red)}
+textarea::placeholder{color:var(--gray-mid)}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ex-label{font-size:12px;color:var(--gray-mid)}
+.ex-btn{font-size:12px;padding:5px 14px;background:var(--gray);border:none;border-radius:100px;cursor:pointer;color:var(--text-muted);font-family:'Hind',sans-serif}
+.ex-btn:hover{background:#e4e2d8}
+.check-btn{width:100%;padding:14px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:500;font-family:'Baloo 2',cursive;cursor:pointer;margin-top:1rem;transition:opacity .2s}
+.check-btn:hover{opacity:.88}
+.tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.tab{flex:1;padding:10px 6px;background:var(--gray);border:none;border-radius:var(--radius-sm);font-size:13px;font-family:'Baloo 2',cursive;font-weight:700;cursor:pointer;color:var(--text-muted);transition:all .2s}
+.tab.active{background:var(--text);color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.li-row{display:flex;gap:8px;margin-top:.5rem}
+.li-input{flex:1;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:'Hind',sans-serif;color:var(--text);background:var(--bg);min-width:0}
+.li-input:focus{outline:none;border-color:var(--blue)}
+.li-input::placeholder{color:var(--gray-mid)}
+.li-btn{padding:11px 18px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-family:'Hind',sans-serif;font-weight:500;cursor:pointer;white-space:nowrap}
+.li-btn:hover{opacity:.88}
+.li-result{margin-top:1rem;padding:14px;border-radius:var(--radius-sm);font-size:14px;line-height:1.6;display:none}
+.li-steps{display:flex;flex-direction:column;gap:8px;margin-top:.75rem}
+.li-step{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--gray);border-radius:var(--radius-sm);font-size:13px;color:var(--text-muted);line-height:1.5}
+.li-num{width:24px;height:24px;border-radius:50%;background:var(--blue-light);color:var(--blue-dark);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.result-card{display:none}
+.score-sec{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.25rem}
+.circle{width:88px;height:88px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:3px solid transparent}
+.circle .num{font-family:'Baloo 2',cursive;font-size:30px;font-weight:700;line-height:1}
+.circle .lbl{font-size:10px;font-weight:700;letter-spacing:.08em;margin-top:2px}
+.verdict{font-family:'Baloo 2',cursive;font-size:20px;font-weight:700;line-height:1.2;margin-bottom:6px}
+.summary{font-size:14px;color:var(--text-muted);line-height:1.6}
+.meter{height:6px;background:var(--gray);border-radius:3px;overflow:hidden;margin-bottom:1.25rem}
+.meter-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0}
+.slabel{font-size:12px;font-weight:500;color:var(--gray-mid);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.flag{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.fdot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:12px;font-weight:700}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;display:inline-block;margin-bottom:3px}
+.ft{font-size:14px;color:var(--text);line-height:1.5}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.25rem}
+.tip{background:var(--gray);border-radius:var(--radius-sm);padding:14px 12px;text-align:center}
+.tip .icon{font-size:22px;margin-bottom:6px}
+.tip p{font-size:12px;color:var(--text-muted);line-height:1.5}
+.warn{background:var(--red-light);border:1px solid rgba(226,75,74,.2);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--red-dark);line-height:1.6}
+footer{text-align:center;padding:2rem;font-size:12px;color:var(--gray-mid);border-top:1px solid var(--border)}
+@media(max-width:480px){.score-sec{flex-direction:column;text-align:center}.li-row{flex-direction:column}.li-btn{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Fake Job <span>Detector</span></div>
+  <div class="hbadge">Free Tool</div>
+</header>
+<div class="hero">
+  <h1>Job <span class="accent">Scam</span> Pakdo<br>Apni Job Bachao!</h1>
+  <p>India mein har roz lakhs log fake jobs aur internship scams ka shikaar hote hain. Hum batayenge real hai ya scam.</p>
+</div>
+<div class="main">
+  <div class="tips">
+    <div class="tip"><div class="icon">&#x1F4B8;</div><p>Registration/certificate fee maangna hamesha scam hai</p></div>
+    <div class="tip"><div class="icon">&#x1F4E7;</div><p>Gmail/Yahoo company email badi red flag hai</p></div>
+    <div class="tip"><div class="icon">&#x1F4C8;</div><p>Lakhs daily ki unrealistic salary — scam!</p></div>
+    <div class="tip"><div class="icon">&#x1F393;</div><p>Free internship par certificate ke paise — scam!</p></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('job')">&#x1F50D; Job / Internship Check</button>
+    <button class="tab" onclick="switchTab('linkedin')">&#x1F4BC; LinkedIn Verify</button>
+  </div>
+  <div class="tab-content active" id="tab-job">
+    <div class="card">
+      <div class="card-title">Job / Internship Posting Yahan Paste Karo</div>
+      <textarea id="inp" placeholder="Job ya internship posting yahan paste karo..."></textarea>
+      <div class="examples">
+        <span class="ex-label">Try karo:</span>
+        <button class="ex-btn" onclick="loadEx('scam')">Job Scam</button>
+        <button class="ex-btn" onclick="loadEx('intern')">Internship Scam</button>
+        <button class="ex-btn" onclick="loadEx('real')">Real Job</button>
+      </div>
+      <button class="check-btn" onclick="check()">&#x1F50D; Check Karo — Real Hai Ya Scam?</button>
+    </div>
+    <div class="card result-card" id="res"></div>
+  </div>
+  <div class="tab-content" id="tab-linkedin">
+    <div class="card">
+      <div class="card-title">&#x1F4BC; Company LinkedIn Page Verify Karo</div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:1rem;line-height:1.6">Company ka LinkedIn URL daalo — format check hoga aur direct verify link milega!</p>
+      <label style="font-size:13px;font-weight:500;color:var(--text-muted);display:block;margin-bottom:6px">LinkedIn Company URL:</label>
+      <div class="li-row">
+        <input class="li-input" id="liUrl" type="text" placeholder="linkedin.com/company/tatagroup"/>
+        <button class="li-btn" onclick="checkLI()">Verify Karo</button>
+      </div>
+      <div class="li-result" id="liRes"></div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:.5rem">Manually Kaise Check Karein?</div>
+      <div class="li-steps">
+        <div class="li-step"><div class="li-num">1</div><div><strong style="color:var(--text)">Company naam Google karo</strong><br>"Company Name LinkedIn" — official page pehle result mein aana chahiye</div></div>
+        <div class="li-step"><div class="li-num">2</div><div><strong style="color:var(--text)">Followers check karo</strong><br>Real companies ke 500+ followers hote hain. 0-50 = suspicious!</div></div>
+        <div class="li-step"><div class="li-num">3</div><div><strong style="color:var(--text)">Employees check karo</strong><br>"People" section mein real employees honge. Sirf 1-2 log = fake!</div></div>
+        <div class="li-step"><div class="li-num">4</div><div><strong style="color:var(--text)">Founded date dekho</strong><br>Company 2024-2025 mein bani + internship offer = red flag!</div></div>
+        <div class="li-step"><div class="li-num">5</div><div><strong style="color:var(--text)">Posts aur activity dekho</strong><br>Real companies regularly post karti hain. Koi activity nahi = ghost company!</div></div>
+        <div class="li-step"><div class="li-num">6</div><div><strong style="color:var(--text)">Website verify karo</strong><br>LinkedIn pe diya website open karo — nahi khulti = scam!</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="warn">&#x26A0;&#xFE0F; <strong>Yaad raho:</strong> Koi bhi legitimate company certificate ke liye paise nahi maangti. Agar maange toh 100% scam — turant block karo!</div>
+    </div>
+  </div>
+</div>
+<footer>Yeh tool common scam patterns detect karta hai. Hamesha company independently verify karo.<br>Made with &#x2764;&#xFE0F; for India</footer>
+<script>
+var ex={
+  scam:"URGENT HIRING! Work from Home - Earn Rs. 50,000 to Rs. 2,00,000 per month!\n\nNo experience required! No qualification needed! Anyone can apply!\nAge: 18-60 years\n\nJob Work: Simple data entry work on mobile/laptop\nWorking Hours: Only 2-3 hours daily\nPayment: Daily payment to your bank account\n\nTO START: Pay one time registration fee of Rs. 999 only\nWhatsApp: 9876543210\nContact: hr.jobs2024@gmail.com\n\nLimited seats! Apply fast!",
+  intern:"FREE INTERNSHIP!\n\nCompany: DigiLearn Solutions\nRole: Digital Marketing Intern\nDuration: 3 Months\nStipend: Unpaid\n\nKoi bhi apply kar sakta hai! No experience needed!\nWork from home 1-2 ghante daily.\n\nNOTE: Certificate processing fee sirf Rs. 499 lagegi.\n\nWhatsApp: 8899001122\nEmail: internship.digilearn@gmail.com\n\nLimited seats! Aaj hi apply karo!",
+  real:"Software Developer - React.js | TechCorp India Pvt. Ltd.\n\nLocation: Bangalore (Hybrid)\nExperience: 2-4 years\nCTC: 8-14 LPA\n\nRequirements:\n- 2+ years React.js\n- REST APIs and Git\n- B.Tech/MCA preferred\n\nApply: careers@techcorp.in\nWebsite: www.techcorp.in\nLinkedIn: linkedin.com/company/techcorp-india"
+};
+var sr=[
+  {p:/certificate\s*(fee|charge|cost|processing)/i,t:"Certificate ke liye fee maangi — yeh sabse bada internship scam hai!",s:"high",v:45},
+  {p:/free\s*internship.{0,100}(fee|pay|rs\.?\s*\d+)/i,t:"'Free internship' lekin baad mein paise maang rahe — classic trap!",s:"high",v:50},
+  {p:/registr|joining fee|registration\s*fee|deposit|security amount/i,t:"Registration/joining fee maanga — hamesha scam hota hai",s:"high",v:40},
+  {p:/(50,000|50000|1,00,000|2,00,000)\s*(per|\/)\s*(day|daily)/i,t:"Unrealistic daily income — real jobs aisa nahi deti",s:"high",v:35},
+  {p:/@(gmail|yahoo|hotmail|rediffmail|outlook)\.com/i,t:"Company ka email Gmail/Yahoo pe — legit company kabhi aisa nahi karti",s:"high",v:30},
+  {p:/whatsapp\s*(only|pe|par|contact|now)/i,t:"Sirf WhatsApp contact — koi official channel nahi",s:"high",v:25},
+  {p:/no\s*(experience|qualification)|anyone\s*can\s*apply|18\s*(to|-)\s*60/i,t:"Koi bhi apply kar sakta hai — real jobs mein requirements hoti hain",s:"medium",v:20},
+  {p:/(urgent|limited\s*seats?|apply\s*fast|hurry)/i,t:"Urgency pressure — scam ka classic sign",s:"medium",v:15},
+  {p:/(daily\s*payment|instant\s*payout)/i,t:"Daily payment ka claim — companies monthly pay karti hain",s:"medium",v:15},
+  {p:/(mlm|multi.?level|network\s*marketing|referral\s*bonus)/i,t:"MLM/Network marketing ke signs hain",s:"high",v:35},
+  {p:/(data\s*entry|like\s*share)\s*(job|work)/i,t:"Vague kaam jaise data entry/like-share — real jobs nahi hoti",s:"medium",v:20}
+];
+var gr=[
+  {p:/(pvt\.?\s*ltd|private\s*limited|llp)/i,t:"Registered company entity lagti hai"},
+  {p:/(www\.|\.co\.in|\.in)/i,t:"Official website mention hai"},
+  {p:/linkedin\.com\/company\//i,t:"LinkedIn page mention hai — verifiable hai"},
+  {p:/(lpa|ctc|per\s*annum)/i,t:"Annual salary clearly mention hai"},
+  {p:/(b\.?tech|mca|mba|degree)\s*(required|preferred)/i,t:"Specific qualification maangi gayi hai"},
+  {p:/(hybrid|bangalore|mumbai|delhi|pune|hyderabad)/i,t:"Specific office location mention hai"},
+  {p:/(interview|hr\s*round|technical\s*round)/i,t:"Proper interview process mention hai"}
+];
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(function(el,i){el.classList.toggle('active',(i===0&&t==='job')||(i===1&&t==='linkedin'));});
+  document.getElementById('tab-job').classList.toggle('active',t==='job');
+  document.getElementById('tab-linkedin').classList.toggle('active',t==='linkedin');
+}
+function loadEx(t){document.getElementById('inp').value=ex[t];document.getElementById('res').style.display='none';}
+function checkLI(){
+  var url=document.getElementById('liUrl').value.trim();
+  var r=document.getElementById('liRes');
+  if(!url){alert('LinkedIn URL daalo!');return;}
+  url=url.replace(/^https?:\/\//i,'').replace(/^www\./i,'');
+  var ok=/^linkedin\.com\/company\/[a-zA-Z0-9\-_%]{3,}\/?$/i.test(url);
+  var nums=/\/company\/\d+\/?$/.test(url);
+  r.style.display='block';
+  if(!ok||nums){
+    r.style.cssText='display:block;background:var(--red-light);border:1px solid rgba(226,75,74,.2);border-radius:var(--radius-sm);padding:14px;font-size:14px;color:var(--red-dark);line-height:1.6;margin-top:1rem';
+    r.innerHTML='<strong>Suspicious URL!</strong><br><br>Sahi format hota hai: <code style="background:rgba(0,0,0,.08);padding:2px 6px;border-radius:4px">linkedin.com/company/company-name</code><br><br>'+(nums?'Sirf numbers wala URL = personal/fake account!':'Company name invalid lagta hai!');
+  } else {
+    r.style.cssText='display:block;background:var(--blue-light);border:1px solid rgba(37,99,235,.15);border-radius:var(--radius-sm);padding:14px;font-size:14px;color:var(--blue-dark);line-height:1.6;margin-top:1rem';
+    r.innerHTML='<strong>URL format sahi hai!</strong><br><br>Ab LinkedIn pe manually verify karo:<br><br><a href="https://www.'+url+'" target="_blank" style="display:inline-block;margin-top:4px;padding:10px 18px;background:var(--blue);color:#fff;border-radius:8px;text-decoration:none;font-weight:500">LinkedIn Pe Verify Karo &rarr;</a><br><br><small>Check karo: followers 500+, real employees, recent posts, website working</small>';
+  }
+}
+function check(){
+  var txt=document.getElementById('inp').value.trim();
+  if(!txt||txt.length<20){alert('Job posting paste karo!');return;}
+  var sp=0,rf=[],gf=[];
+  sr.forEach(function(r){if(r.p.test(txt)){sp+=r.v;rf.push({t:r.t,s:r.s});}});
+  gr.forEach(function(r){if(r.p.test(txt))gf.push(r.t);});
+  var score=Math.max(0,Math.min(100,Math.round(100-Math.min(sp,100)+gf.length*8)));
+  var cs,lb,vc,vt,st,mc;
+  if(score>=70){cs='background:var(--green-light);color:var(--green-dark);border-color:var(--green)';lb='SAFE';vc='var(--green-dark)';vt='Yeh job real lagti hai!';st=rf.length===0?'Koi bada red flag nahi mila. Phir bhi company LinkedIn pe verify karo.':'Kuch minor issues hain lekin overall legit lagta hai.';mc='var(--green)';}
+  else if(score>=40){cs='background:var(--amber-light);color:var(--amber-dark);border-color:var(--amber)';lb='SUSPICIOUS';vc='var(--amber-dark)';vt='Yeh job suspicious lagti hai!';st='Kai red flags mile hain. Company Google karo, reviews dekho, koi fee mat do.';mc='var(--amber)';}
+  else{cs='background:var(--red-light);color:var(--red-dark);border-color:var(--red)';lb='SCAM';vc='var(--red-dark)';vt='Yeh pakka SCAM hai!';st='Bahut saare scam patterns mile. Koi paise mat do aur personal info share mat karo!';mc='var(--red)';}
+  var rh='',gh='';
+  rf.forEach(function(f){
+    var ih=f.s==='high',im=f.s==='medium';
+    var bs=ih?'background:var(--red-light);color:var(--red-dark)':im?'background:var(--amber-light);color:var(--amber-dark)':'background:var(--gray);color:var(--gray-mid)';
+    var db=ih?'var(--red-light)':im?'var(--amber-light)':'var(--gray)';
+    var dc=ih?'var(--red-dark)':im?'var(--amber-dark)':'var(--gray-mid)';
+    rh+='<div class="flag"><div class="fdot" style="background:'+db+';color:'+dc+'">X</div><div><span class="badge" style="'+bs+'">'+(ih?'HIGH RISK':im?'MEDIUM RISK':'LOW RISK')+'</span><div class="ft">'+f.t+'</div></div></div>';
+  });
+  gf.forEach(function(t){
+    gh+='<div class="flag"><div class="fdot" style="background:var(--green-light);color:var(--green-dark)">&#10003;</div><div class="ft">'+t+'</div></div>';
+  });
+  var el=document.getElementById('res');
+  el.innerHTML='<div class="score-sec"><div class="circle" style="'+cs+'"><span class="num">'+score+'</span><span class="lbl">'+lb+'</span></div><div style="flex:1"><div class="verdict" style="color:'+vc+'">'+vt+'</div><div class="summary">'+st+'</div></div></div><div class="meter"><div class="meter-fill" id="mf" style="width:0%;background:'+mc+'"></div></div>'+(rh?'<div class="slabel">Red flags mile ('+rf.length+')</div>'+rh+'<div class="divider"></div>':'')+(gh?'<div class="slabel">Positive signs ('+gf.length+')</div>'+gh+'<div class="divider"></div>':'')+'<div class="warn"><strong>Yaad raho:</strong> Koi bhi legitimate company registration fee, certificate fee ya training fee nahi maangti. Fee maange toh turant reject karo!</div>';
+  el.style.display='block';
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(function(){document.getElementById('mf').style.width=score+'%';},100);
+}
+</script>
+</body>
+</html>
